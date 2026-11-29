@@ -150,6 +150,36 @@ export function useConfigPage({
   }, [apiConfig, dispatch]);
 
   const { configState, setConfigState, setTunConfigState } = useConfigState(configs);
+  const tunChangeVersion = useRef(0);
+  const tunChangesPending = useRef(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    const refreshTun = async () => {
+      if (tunChangesPending.current > 0) return;
+      const version = tunChangeVersion.current;
+      try {
+        const response = await configsAPI.fetchConfigs(apiConfig);
+        if (!response.ok) return;
+        const config: ClashGeneralConfig = await response.json();
+        if (
+          cancelled ||
+          tunChangesPending.current > 0 ||
+          version !== tunChangeVersion.current ||
+          !config.tun
+        ) return;
+        setTunConfigState('enable', config.tun.enable);
+        setTunConfigState('stack', config.tun.stack);
+      } catch {
+        // A temporary connection failure should not replace the displayed settings.
+      }
+    };
+    const timer = window.setInterval(refreshTun, 2000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [apiConfig, setTunConfigState]);
   const versionQuery = useConfigVersionQuery(apiConfig);
   const coreUpdate = useCoreUpdate(apiConfig);
 
@@ -183,8 +213,14 @@ export function useConfigPage({
           break;
         case 'enable':
         case 'stack':
+          tunChangeVersion.current += 1;
           setTunConfigState(name, value);
-          dispatch(updateConfigs(apiConfig, { tun: { [name]: value } }));
+          tunChangesPending.current += 1;
+          void dispatch(updateConfigs(apiConfig, { tun: { [name]: value } }))
+            .catch(() => {})
+            .finally(() => {
+              tunChangesPending.current -= 1;
+            });
           break;
         default:
           return;

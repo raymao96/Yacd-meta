@@ -75,7 +75,15 @@ export function updateConfigs(
   partialConfg: TunPartial<ClashGeneralConfig>,
 ) {
   return async (dispatch: DispatchFn) => {
-    configsAPI
+    dispatch('storeConfigsOptimisticUpdateConfigs', (s) => {
+      s.configs.configs = {
+        ...s.configs.configs,
+        ...partialConfg,
+        ...(partialConfg.tun && { tun: { ...s.configs.configs.tun, ...partialConfg.tun } }),
+      } as generalConfig;
+    });
+
+    await configsAPI
       .updateConfigs(apiConfig, partialConfg)
       .then(
         (res) => {
@@ -89,12 +97,8 @@ export function updateConfigs(
         },
       )
       .then(() => {
-        dispatch(fetchConfigs(apiConfig));
+        return dispatch(fetchConfigs(apiConfig));
       });
-
-    dispatch('storeConfigsOptimisticUpdateConfigs', (s) => {
-      s.configs.configs = { ...s.configs.configs, ...partialConfg } as generalConfig;
-    });
   };
 }
 
