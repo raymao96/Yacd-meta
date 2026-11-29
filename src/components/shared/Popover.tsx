@@ -30,6 +30,10 @@ type Props = {
   placement?: 'top' | 'bottom';
   /** 加在包住触发器的锚点元素上，触发器要撑满宽度时用 */
   className?: string;
+  /** 加在弹出面板上的样式 */
+  panelClassName?: string;
+  /** 面板至少与触发器同宽 */
+  matchAnchorWidth?: boolean;
   label?: string;
 };
 
@@ -49,6 +53,8 @@ export function Popover({
   align = 'right',
   placement = 'bottom',
   className,
+  panelClassName,
+  matchAnchorWidth = false,
   label,
 }: Props) {
   const anchorRef = useRef<HTMLDivElement>(null);
@@ -63,6 +69,7 @@ export function Popover({
     const vw = document.documentElement.clientWidth;
     const vh = document.documentElement.clientHeight;
     const maxWidth = vw - VIEWPORT_MARGIN * 2;
+    if (matchAnchorWidth) panel.style.minWidth = `${Math.min(anchor.width, maxWidth)}px`;
     const width = Math.min(panel.offsetWidth, maxWidth);
 
     const preferredLeft = align === 'right' ? anchor.right - width : anchor.left;
@@ -86,7 +93,7 @@ export function Popover({
       maxWidth,
       maxHeight: Math.max(160, vh - top - VIEWPORT_MARGIN),
     });
-  }, [align, placement]);
+  }, [align, matchAnchorWidth, placement]);
 
   // 定位要在绘制前完成，否则会看到面板从左上角跳过来
   useLayoutEffect(() => {
@@ -131,7 +138,7 @@ export function Popover({
         ? createPortal(
             <div
               ref={panelRef}
-              className={cx(s.panel, {
+              className={cx(s.panel, panelClassName, {
                 [s.above]: placement === 'top',
                 [s.measuring]: position === null,
               })}

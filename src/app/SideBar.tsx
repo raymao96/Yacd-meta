@@ -47,8 +47,10 @@ const SideBarRow = React.memo(function SideBarRow({
   const className = cx(s.row, isActive ? s.rowActive : null);
   return (
     <Link to={to} className={className} aria-current={isActive ? 'page' : undefined}>
-      <Comp />
-      <div className={s.label}>{labelText}</div>
+      <span className={s.rowContent}>
+        <Comp />
+        <span className={s.label}>{labelText}</span>
+      </span>
     </Link>
   );
 });

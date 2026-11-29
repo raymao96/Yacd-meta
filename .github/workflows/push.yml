@@ -1,6 +1,16 @@
 name: Deploy
 
-on: [push]
+on:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-dashboard
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -16,11 +26,16 @@ jobs:
         run: |
           bun install --frozen-lockfile
           bun run build
+      - name: Package dashboard
+        run: |
+          cd public
+          zip -qr ../dist.zip .
+          mv ../dist.zip .
       - name: Deploy
         uses: crazy-max/ghaction-github-pages@v2
         with:
           target_branch: gh-pages
           build_dir: public
-          fqdn: yacd.metacubex.one
+          fqdn: yacd.116688888.xyz
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

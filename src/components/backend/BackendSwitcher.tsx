@@ -40,6 +40,8 @@ export function BackendSwitcher({ apiConfigs, selectedIndex, status, onSelect }:
       align="left"
       placement="top"
       className={s.anchor}
+      panelClassName={s.panel}
+      matchAnchorWidth
       label={t('switch_backend')}
       trigger={
         <button
@@ -98,7 +100,7 @@ export function BackendSwitcher({ apiConfigs, selectedIndex, status, onSelect }:
   );
 }
 
-// 侧边栏只有 180px 宽，协议前缀占地方又几乎不提供信息，完整地址放在 title 里
+// 协议前缀占地方又几乎不提供信息，完整地址放在 title 里
 function displayHost(baseURL: string) {
   return baseURL.replace(/^https?:\/\//, '');
 }

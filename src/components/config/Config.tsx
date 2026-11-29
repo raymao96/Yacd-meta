@@ -37,7 +37,7 @@ import s0 from './Config.module.scss';
 import { FontSettings } from './FontSettings';
 import { TabTitleSettings } from './TabTitleSettings';
 
-const YACD_REPO_URL = 'https://github.com/metacubex/yacd';
+const YACD_REPO_URL = 'https://github.com/raymao96/Yacd-meta';
 
 type Props = {
   dispatch: DispatchFn;

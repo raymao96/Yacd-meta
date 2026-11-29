@@ -3,6 +3,11 @@
   width: 100%;
 }
 
+.panel.panel {
+  padding: 14px 8px;
+  scrollbar-gutter: auto;
+}
+
 .trigger {
   flex: 1;
   min-width: 0;
@@ -69,7 +74,8 @@
 }
 
 .menu {
-  width: 260px;
+  width: max-content;
+  min-width: 100%;
   max-width: 100%;
 }
 
